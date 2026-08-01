@@ -1,11 +1,15 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
+COPY OuterloopLabApi.sln ./
 COPY OuterloopLabApi/OuterloopLabApi.csproj OuterloopLabApi/
-RUN dotnet restore OuterloopLabApi/OuterloopLabApi.csproj
+COPY Tests/Tests.csproj Tests/
+RUN dotnet restore OuterloopLabApi.sln
 
 COPY OuterloopLabApi/ OuterloopLabApi/
-RUN dotnet publish OuterloopLabApi/OuterloopLabApi.csproj -c Release -o /app/publish
+COPY Tests/ Tests/
+RUN dotnet build OuterloopLabApi.sln -c Release --no-restore
+RUN dotnet publish OuterloopLabApi/OuterloopLabApi.csproj -c Release --no-build -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
